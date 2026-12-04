@@ -87,8 +87,7 @@ Differences between the two kinds:
 
 `Invert` ("Ausgang invertieren", 0x80 from ETS) swaps the levels. With "Festen PWM-Wert bei Sperre setzen" the fixed
 value applies while the lock object is 1 and the value object while it is 0, as "Sperren bei AN" of the switching outputs
-(`PWMPin::targetValue()`; before, it was the other way round, so after a start the fixed value applied until the lock
-object was written once). The status object isn't sent. PWM pins of a PCA9555D still output nothing.
+(`PWMPin::targetValue()`). The status object isn't sent. PWM pins of a PCA9555D still output nothing.
 
 ## Unit tests
 

@@ -35,7 +35,7 @@ TEST_CASE("PWM value without a fixed value follows the object", "[PWMPin]")
 
 // ETS: "Festen PWM-Wert bei Sperre setzen" writes 0x80 (PortFixedPwmValueOnLock) and the value into FixedValueOnOn.
 // Locked with 1, as "Sperren bei AN" of the switching outputs: the fixed value while the lock object is 1, the object
-// value while it is 0 (until this fix the other way round).
+// value while it is 0.
 TEST_CASE("PWM value with a fixed value on lock", "[PWMPin]")
 {
     const auto c = config(PortFixedPwmValueOnLock, 77);
