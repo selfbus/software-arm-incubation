@@ -38,6 +38,40 @@ Timer& timerOf(const PwmController::TimerId timer)
     }
 }
 
+LPC_TMR_TypeDef* registersOf(const PwmController::TimerId timer)
+{
+    switch (timer)
+    {
+    case PwmController::TimerId::CT16B0:
+        return LPC_TMR16B0;
+    case PwmController::TimerId::CT32B0:
+        return LPC_TMR32B0;
+    default:
+        return LPC_TMR32B1;
+    }
+}
+
+/**
+ * Set the external match bit of a PWM output to the level the output has at the current counter value.
+ *
+ * In PWM mode the output goes low at the start of each period and high at its match; with match value 0 it goes high
+ * only at the next start of a period (UM10398, rules for single edge controlled PWM outputs of the 16-bit and 32-bit
+ * timers). Until the next match or period start the pin shows the external match bit, which is 0 after a reset.
+ * Without this an inverted output with value 0 would be low for up to one period after the pin got the match function.
+ */
+void presetMatchOutput(LPC_TMR_TypeDef* registers, const uint8_t match, const uint32_t matchValue)
+{
+    const bool high = (matchValue == 0) || (registers->TC >= matchValue);
+    if (high)
+    {
+        registers->EMR |= 1U << match;
+    }
+    else
+    {
+        registers->EMR &= ~(1U << match);
+    }
+}
+
 } // namespace
 
 PwmController::HardwareChannel PwmController::hardwareChannel(const uint32_t pin)
@@ -120,8 +154,11 @@ int PwmController::attach(const uint32_t pin, const bool invert)
     {
         startTimer(channel.hardware.timer, false);
         const ::Timer& timer = timerOf(channel.hardware.timer);
-        timer.match(channel.hardware.match, matchValue(0, invert));
+        const uint32_t match = matchValue(0, invert);
+        timer.match(channel.hardware.match, match);
         timer.pwmEnable(channel.hardware.match);
+        // The pin gets the level of value 0 at once, not only at the next match or start of a period
+        presetMatchOutput(registersOf(channel.hardware.timer), channel.hardware.match, match);
         pinMode(pin, OUTPUT_MATCH);
     }
     else

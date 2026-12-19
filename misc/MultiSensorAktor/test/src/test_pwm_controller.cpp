@@ -141,6 +141,20 @@ TEST_CASE("PWM hardware channel drives the pin by the timer", "[PwmController]")
     REQUIRE((LPC_TMR32B1->TCR & 1) == 0); // no software pin, CT32B1 stays off
 }
 
+TEST_CASE("PWM hardware channel has the level of value 0 from the start", "[PwmController]")
+{
+    resetRegisters();
+    PwmController pwm;
+    // Match value 0 only takes effect at the next start of a period, until then the pin shows the external match bit
+    pwm.attach(PIO2_8, true); // IO16, CT32B0 MR3, inverted, value 0: high
+    REQUIRE((LPC_TMR32B0->EMR & (1 << 3)) != 0);
+
+    LPC_TMR32B0->EMR |= 1 << 0; // a stale bit of MR0
+    pwm.attach(PIO2_5, false);  // IO3, CT32B0 MR0, value 0: low
+    REQUIRE((LPC_TMR32B0->EMR & (1 << 0)) == 0);
+    REQUIRE((LPC_TMR32B0->EMR & (1 << 3)) != 0); // the other output keeps its level
+}
+
 TEST_CASE("PWM pins of the same match register: the second one in software", "[PwmController]")
 {
     resetRegisters();

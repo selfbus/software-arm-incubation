@@ -81,6 +81,8 @@ Differences between the two kinds:
 - A hardware pin runs without the CPU, also while the flash is written (interrupts off for about 100 ms per page,
   during a download). It takes a new value at once; if the pin had not switched in that period yet and the new switch
   point is already past, it stays low for the rest of this one period (the start level, "on" if inverted).
+  From the start it has the level of value 0 at once: `attach()` sets the external match bit before the pin gets the
+  match function, otherwise an inverted pin would be low for the first period.
 - A software pin takes a new value at the start of the next period. Its interrupt has the low priority, below the bus:
   its edges come some microseconds late while the bus interrupt runs, and they stand still while the interrupts are
   off (writing the flash). It costs at most one interrupt per period and pin.
