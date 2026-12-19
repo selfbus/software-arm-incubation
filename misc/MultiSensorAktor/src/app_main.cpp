@@ -23,7 +23,7 @@
 
 #include <HelperFunctions.h>
 
-APP_VERSION("MSA     ", "0", "16"); // Don't forget to also change the build-variable sw_version
+APP_VERSION("MSA     ", "0", "17"); // Don't forget to also change the build-variable sw_version
 #define CONFIG_ADDRESS 0x4800
 
 MASK0701 bcu = MASK0701();
