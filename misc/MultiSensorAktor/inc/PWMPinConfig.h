@@ -13,7 +13,6 @@ enum PortFixedPwmValue : uint8_t
 {
 	PortFixedPwmValueNever,
 	PortFixedPwmValueOnLock = 128,
-	PortFixedPwmValueAlways
 };
 
 #pragma pack(1)
@@ -22,7 +21,7 @@ struct PWMPinConfig
 	bool Invert;
 	PortFixedPwmValue FixedValueSwitch;
 	uint8_t FixedValueOnOn;
-	uint8_t FixedValueOnOff;
+	uint8_t FixedValueOnOff; //!< no parameter in the ETS, unused
 };
 #pragma pack()
 
