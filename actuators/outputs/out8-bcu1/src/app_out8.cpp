@@ -493,7 +493,7 @@ void checkTimeouts(void)
         {
             unsigned int newValue = (onTimedout == true);
             relays.updateChannel(objno, newValue);
-            bcu.comObjects->objectWrite(objno, newValue);
+            bcu.comObjects->objectSetValue(objno, newValue);
             if (getTimerCfg(objno).timerMode)
             {
                 _handle_timed_functions(objno, newValue);
